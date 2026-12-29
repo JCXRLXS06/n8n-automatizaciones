@@ -1,0 +1,18 @@
+{
+  "name": "Monitor web",
+  "nodes": [
+    {"id":"1","name":"Cada 5 minutos","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0],
+     "parameters":{"rule":{"interval":[{"field":"minutes","minutesInterval":5}]}}},
+    {"id":"2","name":"Comprobar web","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[220,0],"onError":"continueRegularOutput",
+     "parameters":{"url":"https://example.com","options":{"response":{"response":{"fullResponse":true,"neverError":true}}}}},
+    {"id":"3","name":"Esta caida","type":"n8n-nodes-base.if","typeVersion":2.2,"position":[440,0],
+     "parameters":{"conditions":{"options":{"version":2,"caseSensitive":true,"typeValidation":"loose"},"combinator":"and",
+       "conditions":[{"id":"c1","leftValue":"={{ $json.statusCode }}","rightValue":200,"operator":{"type":"number","operation":"notEquals"}}]}}},
+    {"id":"4","name":"Avisar (cambiar por email o Telegram)","type":"n8n-nodes-base.noOp","typeVersion":1,"position":[660,0],"parameters":{}}
+  ],
+  "connections": {
+    "Cada 5 minutos":{"main":[[{"node":"Comprobar web","type":"main","index":0}]]},
+    "Comprobar web":{"main":[[{"node":"Esta caida","type":"main","index":0}]]},
+    "Esta caida":{"main":[[{"node":"Avisar (cambiar por email o Telegram)","type":"main","index":0}],[]]}
+  }
+}
